@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel AI - Premium SaaS Dashboard</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- React via CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-soft: #e0e7ff;
+            --accent: #a855f7;
+            --bg-page: #f8fafc;
+            --bg-side: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --sidebar-width: 260px;
+            --navbar-height: 80px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.05) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-side);
+            border-right: 1px solid var(--border);
+            padding: 2.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            height: var(--navbar-height);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .content {
+            padding: 2.5rem 3.5rem;
+            max-width: 1400px;
+        }
+
+        /* SaaS Components */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            border-color: var(--primary-soft);
+        }
+
+        .nav-item {
+            padding: 0.875rem 1rem;
+            margin-bottom: 0.25rem;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            background: white;
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            width: 360px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card-gradient {
+            background: linear-gradient(135deg, white, var(--primary-soft));
+            border: 1px solid var(--border);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9375rem;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-alert {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-inactive {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .alert-card {
+            padding: 1.25rem;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const StatCard = ({ title, value, icon, gradient, delay }) => {
+            const [displayValue, setDisplayValue] = useState(0);
+
+            useEffect(() => {
+                const target = parseInt(value.replace(/,/g, ''));
+                if (isNaN(target)) { setDisplayValue(value); return; }
+
+                let start = 0;
+                const duration = 1200;
+                const stepTime = 16;
+                const step = target / (duration / stepTime);
+
+                const timer = setInterval(() => {
+                    start += step;
+                    if (start >= target) {
+                        setDisplayValue(value);
+                        clearInterval(timer);
+                    } else {
+                        setDisplayValue(Math.floor(start).toLocaleString());
+                    }
+                }, stepTime);
+                return () => clearInterval(timer);
+            }, [value]);
+
+            return (
+                <div className={`card animate-in ${gradient ? 'stat-card-gradient' : ''}`} style={{ animationDelay: `${delay}s` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+                        <div style={{ width: '48px', height: '48px', background: 'white', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', boxShadow: '0 4px 6px rgba(0,0,0,0.02)' }}>
+                            {icon}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--success)' }}>+12.5%</div>
+                    </div>
+                    <div style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '4px', letterSpacing: '-0.02em' }}>{displayValue}</div>
+                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: '500' }}>{title}</div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="layout">
+                    <aside className="sidebar">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '3.5rem' }}>
+                            <div style={{ width: '32px', height: '32px', background: 'var(--primary)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+                                🚀
+                            </div>
+                            <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--primary)', letterSpacing: '-0.01em' }}>SENTINEL AI</h2>
+                        </div>
+                        <div className="nav-item active">📊 Dashboard</div>
+                        <div className="nav-item">🛡️ Threat Intel</div>
+                        <div className="nav-item">🤖 Neural Agents</div>
+                        <div className="nav-item">📑 Audit Logs</div>
+                        <div className="nav-item">⚙️ Settings</div>
+
+                        <div style={{ marginTop: 'auto' }}>
+                            <div style={{ padding: '1.25rem', background: '#f8fafc', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                                <div style={{ fontSize: '0.85rem', fontWeight: '700' }}>Pro Plan</div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>Full fleet access</div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <div className="main-wrapper">
+                        <nav className="navbar">
+                            <div className="search-container">
+                                <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>🔍</span>
+                                <input className="search-input" placeholder="Search operational metadata..." />
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                                <div style={{ cursor: 'pointer', position: 'relative' }}>
+                                    <span style={{ fontSize: '1.25rem' }}>🔔</span>
+                                    <div style={{ position: 'absolute', top: -2, right: -2, width: '8px', height: '8px', background: 'var(--danger)', borderRadius: '50%', border: '2px solid white' }}></div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '6px 12px', borderRadius: '30px', border: '1px solid var(--border)' }}>
+                                    <div style={{ width: '32px', height: '32px', background: 'var(--primary-soft)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: 'var(--primary)' }}>A</div>
+                                    <span style={{ fontSize: '0.875rem', fontWeight: '600' }}>Admin.AI</span>
+                                </div>
+                            </div>
+                        </nav>
+
+                        <main className="content">
+                            <header style={{ marginBottom: '3.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                                <div>
+                                    <h1 style={{ fontSize: '2.25rem', fontWeight: '800', marginBottom: '8px', letterSpacing: '-0.03em' }}>System Command</h1>
+                                    <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>Fleet Health: <span style={{ color: 'var(--success)', fontWeight: '700' }}>Optimal</span> • 4 Active Clusters</p>
+                                </div>
+                                <button className="btn-primary">Provision New Agent</button>
+                            </header>
+
+                            <div className="stat-grid">
+                                <StatCard title="Total Detections" value="12,842" icon="🛡️" gradient={true} delay={0} />
+                                <StatCard title="Active Nodes" value="442" icon="🤖" delay={0.1} />
+                                <StatCard title="System Uptime" value="100.0%" icon="⚡" delay={0.2} />
+                                <StatCard title="Risk Score" value="0.04" icon="🚥" delay={0.3} />
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', gap: '2.5rem' }}>
+                                <div className="card animate-in" style={{ animationDelay: '0.4s' }}>
+                                    <h3 style={{ fontSize: '1.125rem', fontWeight: '700', marginBottom: '1.5rem' }}>Neural Node Activity</h3>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Agent ID</th>
+                                                <th>Task State</th>
+                                                <th>Status</th>
+                                                <th>Load</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {[
+                                                { id: 'XV-Sentinel-01', task: 'Heuristic Scan', status: 'active', load: '12%' },
+                                                { id: 'XV-LogHunter-A', task: 'Traffic Cleansing', status: 'active', load: '42%' },
+                                                { id: 'XV-Ghost-09', task: 'IDLE Monitoring', status: 'inactive', load: '0%' },
+                                                { id: 'XV-Nexus-X', task: 'Anomaly Detection', status: 'alert', load: '88%' }
+                                            ].map((agent, i) => (
+                                                <tr key={i}>
+                                                    <td style={{ fontWeight: '700' }}>{agent.id}</td>
+                                                    <td style={{ color: 'var(--text-muted)' }}>{agent.task}</td>
+                                                    <td>
+                                                        <span className={`badge badge-${agent.status}`}>{agent.status}</span>
+                                                    </td>
+                                                    <td style={{ fontWeight: '600' }}>{agent.load}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div className="animate-in" style={{ animationDelay: '0.5s' }}>
+                                    <h3 style={{ fontSize: '1.125rem', fontWeight: '700', marginBottom: '1.5rem' }}>Recent Security Alerts</h3>
+                                    {[
+                                        { t: 'Multi-vector Probe', s: 'alert', h: '3m ago' },
+                                        { t: 'Encrypted Sinkhole', s: 'active', h: '42m ago' },
+                                        { t: 'Auth Pattern Sync', s: 'inactive', h: '1h ago' }
+                                    ].map((alert, i) => (
+                                        <div key={i} className="alert-card" style={{ borderLeftColor: alert.s === 'alert' ? 'var(--danger)' : alert.s === 'active' ? 'var(--success)' : 'var(--border)' }}>
+                                            <div style={{ fontSize: '1.25rem' }}>{alert.s === 'alert' ? '⚠️' : '🛡️'}</div>
+                                            <div style={{ flex: 1 }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                                                    <span style={{ fontWeight: '700', fontSize: '0.875rem' }}>{alert.t}</span>
+                                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{alert.h}</span>
+                                                </div>
+                                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cluster {i + 1} • Security Mesh</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    <button style={{ width: '100%', padding: '0.75rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '10px', color: 'var(--text-muted)', fontSize: '0.8125rem', fontWeight: '600', cursor: 'pointer', marginTop: '1rem' }}>View Full Audit Trail →</button>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
